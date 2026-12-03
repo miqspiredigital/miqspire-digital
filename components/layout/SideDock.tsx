@@ -27,8 +27,12 @@ export default function SideDock() {
   const [activeId, setActiveId] = useState<string>("hero");
   const [footerVisible, setFooterVisible] = useState(false);
 
+  const isAdminRoute = pathname?.startsWith("/admin") ?? false;
+
   // Hide desktop left dock when reaching the footer
   useEffect(() => {
+    if (isAdminRoute) return;
+
     const footerEl = document.getElementById("site-footer");
     if (!footerEl) return;
 
@@ -39,11 +43,11 @@ export default function SideDock() {
 
     footerObserver.observe(footerEl);
     return () => footerObserver.disconnect();
-  }, [pathname]);
+  }, [isAdminRoute, pathname]);
 
   // Track which home section is currently active on scroll
   useEffect(() => {
-    if (pathname !== "/") return;
+    if (isAdminRoute || pathname !== "/") return;
 
     const elements = SECTION_LINKS.map((item) => document.getElementById(item.id)).filter(
       (el): el is HTMLElement => el !== null
@@ -110,7 +114,11 @@ export default function SideDock() {
       sectionObserver.disconnect();
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [pathname]);
+  }, [isAdminRoute, pathname]);
+
+  if (isAdminRoute) {
+    return null;
+  }
 
   return (
     <>

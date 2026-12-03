@@ -11,7 +11,6 @@ export interface AgencyService {
   slug: string;
   icon_name: string;
   short_description: string;
-  starting_price_label: string;
   tiers: ServiceTier[];
 }
 

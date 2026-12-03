@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Menu, X, ArrowUpRight } from "lucide-react";
@@ -17,10 +17,40 @@ const NAV_ITEMS = [
 
 export default function TopNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollY.current;
+
+      // Always show at very top or when mobile drawer is open
+      if (currentY <= 24 || mobileOpen) {
+        setHidden(false);
+      } else if (delta > 8 && currentY > 80) {
+        // Scrolling down
+        setHidden(true);
+      } else if (delta < -8) {
+        // Scrolling up
+        setHidden(false);
+      }
+
+      lastScrollY.current = currentY;
+    };
+
+    lastScrollY.current = window.scrollY;
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [mobileOpen]);
 
   return (
     <>
-      <header className="layout-sticky-header sticky top-0 z-40 w-full border-b border-slate-200/90 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/80">
+      <header
+        className={`layout-sticky-header sticky top-0 z-40 w-full border-b border-slate-200/90 bg-white/85 backdrop-blur-md transition-transform duration-300 ease-in-out dark:border-slate-800/80 dark:bg-slate-950/80 ${
+          hidden ? "-translate-y-full" : "translate-y-0"
+        }`}
+      >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Left Corner: Logo */}
           <Link href="/" className="flex items-center gap-2.5">
@@ -58,7 +88,7 @@ export default function TopNavbar() {
             <div className="hidden md:flex md:items-center">
               <Link
                 href="/services"
-                className="font-aisha inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-5 py-2 text-sm text-white transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-indigo-700 dark:hover:bg-indigo-500"
+                className="font-sans inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-5 py-2 text-sm text-white transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-indigo-700 dark:hover:bg-indigo-500"
               >
                 Explore <ArrowUpRight className="h-4 w-4" />
               </Link>

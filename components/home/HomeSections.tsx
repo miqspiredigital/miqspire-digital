@@ -25,6 +25,11 @@ import {
 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { AgencyProject, AgencyService, HeroContent } from "@/types/agency";
+import {
+  AccessModeItem,
+  DEFAULT_HOME_SECTIONS_CONTENT,
+  HomeSectionsContent,
+} from "@/types/home-content";
 import SectionSlide from "@/components/ui/SectionSlide";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -34,42 +39,67 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   TrendingUp,
   Languages,
   Code2,
+  HatGlasses,
+  User,
+  Building2,
+  ShieldCheck,
 };
-
-const ACCESS_MODES = [
-  {
-    title: "Guest Enquiry",
-    description:
-      "Submit a quick project brief or custom budget estimate without creating an account. Receive a tailored admin response within 24 hours.",
-    icon: HatGlasses,
-  },
-  {
-    title: "Individual Client",
-    description:
-      "For founders, creators, and solo professionals. Track project milestones, chat directly with the admin, and manage invoices in one portal.",
-    icon: User,
-  },
-  {
-    title: "Institutional Client",
-    description:
-      "Designed for companies, schools, and organizations needing multi-service retainers, priority SLA support, and structured documentation.",
-    icon: Building2,
-  },
-];
 
 interface HomeSectionsProps {
   heroContent: HeroContent;
   services: AgencyService[];
   projects: AgencyProject[];
+  sectionsContent?: Partial<HomeSectionsContent> | null;
 }
 
 export default function HomeSections({
   heroContent,
   services,
   projects,
+  sectionsContent,
 }: HomeSectionsProps) {
   const router = useRouter();
   const supabase = createClient();
+
+  const content: HomeSectionsContent = {
+    hero: {
+      ...DEFAULT_HOME_SECTIONS_CONTENT.hero,
+      ...heroContent,
+      ...(sectionsContent?.hero || {}),
+      badges: Array.isArray(sectionsContent?.hero?.badges)
+        ? sectionsContent.hero.badges
+        : Array.isArray(heroContent?.badges)
+        ? heroContent.badges
+        : DEFAULT_HOME_SECTIONS_CONTENT.hero.badges,
+    },
+    capabilities: {
+      ...DEFAULT_HOME_SECTIONS_CONTENT.capabilities,
+      ...(sectionsContent?.capabilities || {}),
+    },
+    budget_model: {
+      ...DEFAULT_HOME_SECTIONS_CONTENT.budget_model,
+      ...(sectionsContent?.budget_model || {}),
+    },
+    floor_tier_promise: {
+      ...DEFAULT_HOME_SECTIONS_CONTENT.floor_tier_promise,
+      ...(sectionsContent?.floor_tier_promise || {}),
+    },
+    featured_projects: {
+      ...DEFAULT_HOME_SECTIONS_CONTENT.featured_projects,
+      ...(sectionsContent?.featured_projects || {}),
+    },
+    client_access: {
+      ...DEFAULT_HOME_SECTIONS_CONTENT.client_access,
+      ...(sectionsContent?.client_access || {}),
+      modes: Array.isArray(sectionsContent?.client_access?.modes)
+        ? sectionsContent.client_access.modes
+        : DEFAULT_HOME_SECTIONS_CONTENT.client_access.modes,
+    },
+    admin_sla: {
+      ...DEFAULT_HOME_SECTIONS_CONTENT.admin_sla,
+      ...(sectionsContent?.admin_sla || {}),
+    },
+  };
 
   // Interactive 5-Tier Budget Slider State
   const [selectedServiceId, setSelectedServiceId] = useState<string>(
@@ -98,8 +128,9 @@ export default function HomeSections({
     [...sortedTiers].reverse().find((t) => budget >= t.price) || sortedTiers[0];
   const surplus = Math.max(0, budget - (floorTier?.price || 0));
 
-  // Featured Projects (Strictly 4 cards on Home page)
-  const featuredFour = projects.filter((p) => p.is_featured).slice(0, 4);
+  // Featured Projects (Capped by max_items on Home page)
+  const maxFeatured = Math.max(1, content.featured_projects.max_items || 4);
+  const featuredFour = projects.filter((p) => p.is_featured).slice(0, maxFeatured);
 
   // Admin SLA Direct Chat Handler
   const handleChatHere = async () => {
@@ -108,9 +139,12 @@ export default function HomeSections({
     } = await supabase.auth.getUser();
 
     if (user) {
-      router.push("/dashboard/chat");
+      router.push(content.admin_sla.chat_authenticated_href || "/dashboard/chat");
     } else {
-      router.push("/auth?redirect=/dashboard/chat");
+      router.push(
+        content.admin_sla.chat_unauthenticated_href ||
+          "/auth?redirect=/dashboard/chat"
+      );
     }
   };
 
@@ -124,24 +158,25 @@ export default function HomeSections({
               <div className="grid items-center gap-12 lg:grid-cols-12">
                 <div className="lg:col-span-7">
                   <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:leading-tight dark:text-white">
-                    {heroContent.headline}
+                    {content.hero.headline}
                   </h1>
                   <p className="mt-6 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-                    {heroContent.subheadline}
+                    {content.hero.subheadline}
                   </p>
 
                   <div className="mt-8 flex flex-wrap items-center gap-4">
                     <Link
-                      href="/services"
-                      className="font-aisha inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm text-white shadow-lg shadow-indigo-600/20 transition-transform duration-300 hover:scale-105 hover:bg-indigo-700 dark:shadow-indigo-600/25 dark:hover:bg-indigo-500"
+                      href={content.hero.primary_cta_href || "/services"}
+                      className="font-aisha inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-xl text-white shadow-lg shadow-indigo-600/20 transition-transform duration-300 hover:scale-105 hover:bg-indigo-700 dark:shadow-indigo-600/25 dark:hover:bg-indigo-500"
                     >
-                      {heroContent.primary_cta} <ArrowRight className="h-4 w-4" />
+                      {content.hero.primary_cta}{" "}
+                      <ArrowRight className="h-4 w-4 -translate-y-0.5" />
                     </Link>
                     <Link
-                      href="/auth"
-                      className="font-aisha inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm text-slate-900 shadow-xs transition-transform duration-300 hover:scale-105 hover:border-indigo-500 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:hover:border-indigo-500 dark:hover:bg-slate-800"
+                      href={content.hero.secondary_cta_href || "/auth"}
+                      className="font-aisha inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-xl text-slate-900 shadow-xs transition-transform duration-300 hover:scale-105 hover:border-indigo-500 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:hover:border-indigo-500 dark:hover:bg-slate-800"
                     >
-                      {heroContent.secondary_cta}
+                      {content.hero.secondary_cta}
                     </Link>
                   </div>
                 </div>
@@ -150,8 +185,11 @@ export default function HomeSections({
                   <div className="relative h-72 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 p-2 shadow-xl sm:h-80 dark:border-slate-800 dark:bg-slate-900/40 dark:shadow-2xl">
                     <div className="relative h-full w-full overflow-hidden rounded-xl">
                       <Image
-                        src={heroContent.hero_image_url}
-                        alt="MIQSPIRE Digital Engineering Workflow"
+                        src={content.hero.hero_image_url}
+                        alt={
+                          content.hero.hero_image_alt ||
+                          "MIQSPIRE Digital Engineering Workflow"
+                        }
                         fill
                         priority
                         sizes="(max-width: 1024px) 100vw, 40vw"
@@ -163,7 +201,7 @@ export default function HomeSections({
               </div>
 
               <div className="mt-14 flex flex-wrap gap-3 border-t border-slate-200 pt-8 dark:border-slate-800/80">
-                {heroContent.badges.map((badge) => (
+                {content.hero.badges.map((badge) => (
                   <span
                     key={badge}
                     className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200"
@@ -185,10 +223,10 @@ export default function HomeSections({
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:pl-20 lg:pr-8">
               <div className="max-w-3xl">
                 <h2 className="text-2xl font-bold text-slate-900 sm:text-4xl dark:text-white">
-                  Features & Capabilities
+                  {content.capabilities.heading}
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-400">
-                  Every service is engineered for clarity, measurable business outcomes, and flexible scaling. Choose a core capability below or combine multiple disciplines into a custom-fit bundle.
+                  {content.capabilities.subheading}
                 </p>
               </div>
 
@@ -213,19 +251,13 @@ export default function HomeSections({
                       </div>
 
                       <div className="mt-6 border-t border-slate-200 pt-4 dark:border-slate-800">
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          Starting Price Range
-                        </p>
-                        <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
-                          {service.starting_price_label}
-                        </p>
                         <Link
                           href="/#budget-model"
                           onClick={() => handleSelectService(service)}
-                          className="font-aisha mt-4 inline-flex items-center gap-1.5 text-xs text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+                          className="font-aisha mt-4 inline-flex items-center gap-1.5 text-xl text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
                         >
-                          Select Service{" "}
-                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-1" />
+                          {content.capabilities.service_cta_label}{" "}
+                          <ArrowRight className="h-3.5 w-3.5 -translate-y-0.5 transition-transform duration-200 ease-out group-hover:translate-x-1" />
                         </Link>
                       </div>
                     </div>
@@ -238,19 +270,19 @@ export default function HomeSections({
                       <UserPen className="h-6 w-6" />
                     </div>
                     <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
-                      Custom Scope or Multi-Service Bundle
+                      {content.capabilities.custom_card_title}
                     </h3>
                     <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                      Have a tight micro-budget below Tier 1 or need a combined brand, website, and launch system? Submit your ceiling for a custom-engineered fit.
+                      {content.capabilities.custom_card_description}
                     </p>
                   </div>
 
                   <div className="mt-6 pt-4">
                     <Link
-                      href="/contact"
-                      className="font-aisha inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-base text-white transition-transform duration-300 ease-in-out group-hover:scale-105 hover:bg-indigo-700 dark:hover:bg-indigo-500"
+                      href={content.capabilities.custom_card_cta_href || "/contact"}
+                      className="font-aisha inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-xl text-white transition-transform duration-300 ease-in-out group-hover:scale-105 hover:bg-indigo-700 dark:hover:bg-indigo-500"
                     >
-                      Request Custom Scope (24h SLA)
+                      {content.capabilities.custom_card_cta_label}
                     </Link>
                   </div>
                 </div>
@@ -267,10 +299,10 @@ export default function HomeSections({
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:pl-20 lg:pr-8">
               <div className="max-w-3xl">
                 <h2 className="text-2xl font-bold text-slate-900 sm:text-4xl dark:text-white">
-                  How Our 5-Tier Budget Model Works
+                  {content.budget_model.heading}
                 </h2>
                 <p className="mt-3 text-base text-slate-600 dark:text-slate-400">
-                  Select a service below and adjust the budget slider to instantly preview your matched tier and automatic surplus boost.
+                  {content.budget_model.subheading}
                 </p>
               </div>
 
@@ -279,7 +311,7 @@ export default function HomeSections({
                   <button
                     key={srv.id}
                     onClick={() => handleSelectService(srv)}
-                    className={`font-aisha rounded-xl border px-4 py-2.5 text-base transition ${
+                    className={`font-aisha rounded-xl border px-4 py-2.5 text-xl transition ${
                       srv.id === activeService?.id
                         ? "border-indigo-600 bg-indigo-600 text-white shadow-xs"
                         : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700"
@@ -295,7 +327,7 @@ export default function HomeSections({
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <span className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        Your Estimated Budget
+                        {content.budget_model.budget_label}
                       </span>
                       <p className="text-2xl font-extrabold text-slate-900 dark:text-white">
                         ₹{budget.toLocaleString("en-IN")}
@@ -303,14 +335,15 @@ export default function HomeSections({
                     </div>
                     <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-right dark:border-indigo-500/40 dark:bg-indigo-950/40">
                       <p className="text-xs text-indigo-800 dark:text-indigo-300">
-                        Matched Tier:{" "}
+                        {content.budget_model.matched_tier_prefix}{" "}
                         <strong>
                           Tier {floorTier?.tier_number} ({floorTier?.name})
                         </strong>
                       </p>
                       {surplus > 0 && (
                         <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                          +₹{surplus.toLocaleString("en-IN")} Surplus Value Boost Unlocked!
+                          +₹{surplus.toLocaleString("en-IN")}{" "}
+                          {content.budget_model.surplus_suffix}
                         </p>
                       )}
                     </div>
@@ -320,7 +353,7 @@ export default function HomeSections({
                     type="range"
                     min={minPrice}
                     max={maxPrice}
-                    step={1000}
+                    step={content.budget_model.slider_step || 1000}
                     value={budget}
                     onChange={(e) => setBudget(Number(e.target.value))}
                     className="mt-5 h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-indigo-600 dark:bg-slate-800 dark:accent-indigo-500"
@@ -332,7 +365,8 @@ export default function HomeSections({
 
                   <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                     {sortedTiers.map((tier) => {
-                      const isMatched = tier.tier_number === floorTier?.tier_number;
+                      const isMatched =
+                        tier.tier_number === floorTier?.tier_number;
                       return (
                         <div
                           key={tier.tier_number}
@@ -376,36 +410,39 @@ export default function HomeSections({
           <div className="py-16 lg:py-24">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:pl-20 lg:pr-8">
               <h2 className="text-2xl font-bold text-slate-900 sm:text-4xl dark:text-white">
-                Our Floor-Tier + Surplus Value Boost Promise
+                {content.floor_tier_promise.heading}
               </h2>
 
               <div className="mt-10 grid gap-6 md:grid-cols-2">
                 <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs dark:border-slate-800 dark:bg-slate-900/70 dark:shadow-none">
                   <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                    Between Two Tiers?
+                    {content.floor_tier_promise.left_card_title}
                   </h3>
                   <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                    If your budget falls between two tiers (for example, ₹40,000 on a service where Growth is ₹30,000 and Business Pro is ₹50,000), your project is placed under Growth and you automatically receive +₹10,000 in Surplus Value Boost (extra pages, revisions, or priority features).
+                    {content.floor_tier_promise.left_card_description}
                   </p>
                 </div>
 
                 <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-7 shadow-xs dark:border-slate-800 dark:bg-slate-900/70 dark:shadow-none">
                   <div>
                     <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                      Below Starter or Custom Scope?
+                      {content.floor_tier_promise.right_card_title}
                     </h3>
                     <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                      Submit your budget anyway—connect directly via WhatsApp or our Instant FAQ Chatbot, and our admin team reviews every request within 24 hours.
+                      {content.floor_tier_promise.right_card_description}
                     </p>
                   </div>
 
                   <div className="mt-6">
                     <Link
-                      href="/contact"
-                      className="font-aisha group inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm text-white transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-indigo-700 dark:hover:bg-indigo-500"
+                      href={
+                        content.floor_tier_promise.right_card_cta_href ||
+                        "/contact"
+                      }
+                      className="font-aisha group inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-xl text-white transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-indigo-700 dark:hover:bg-indigo-500"
                     >
-                      Make an Enquiry{" "}
-                      <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1" />
+                      {content.floor_tier_promise.right_card_cta_label}{" "}
+                      <ArrowRight className="h-4 w-4 -translate-y-0.5 transition-transform duration-200 ease-out group-hover:translate-x-1" />
                     </Link>
                   </div>
                 </div>
@@ -423,18 +460,18 @@ export default function HomeSections({
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <h2 className="text-2xl font-bold text-slate-900 sm:text-4xl dark:text-white">
-                    Featured Projects
+                    {content.featured_projects.heading}
                   </h2>
                   <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                    Selected enterprise and commercial deployments engineered by our team.
+                    {content.featured_projects.subheading}
                   </p>
                 </div>
                 <Link
-                  href="/portfolio"
-                  className="font-aisha group inline-flex items-center gap-1.5 text-sm text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+                  href={content.featured_projects.cta_href || "/portfolio"}
+                  className="font-aisha group inline-flex items-center gap-1.5 text-xl text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
                 >
-                  View Full Portfolio{" "}
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1 group-hover:-translate-y-1" />
+                  {content.featured_projects.cta_label}{" "}
+                  <ArrowUpRight className="h-4 w-4 -translate-y-0.5 transition-transform duration-200 ease-out group-hover:translate-x-1 group-hover:-translate-y-1" />
                 </Link>
               </div>
 
@@ -448,10 +485,6 @@ export default function HomeSections({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                           {project.enterprise_name}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400">
-                          <ShieldCheck className="h-3.5 w-3.5" />
-                          {project.badge_text}
                         </span>
                       </div>
 
@@ -493,34 +526,39 @@ export default function HomeSections({
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:pl-20 lg:pr-8">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <h2 className="text-2xl font-bold text-slate-900 sm:text-4xl dark:text-white">
-                  Client Access & Support
+                  {content.client_access.heading}
                 </h2>
                 <Link
-                  href="/auth"
-                  className="font-aisha group inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm text-white transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-indigo-700 dark:hover:bg-indigo-500"
+                  href={content.client_access.cta_href || "/auth"}
+                  className="font-aisha group inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xl text-white transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-indigo-700 dark:hover:bg-indigo-500"
                 >
-                  Join{" "}
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1" />
+                  {content.client_access.cta_label}{" "}
+                  <ArrowRight className="h-4 w-4 -translate-y-0.5 transition-transform duration-200 ease-out group-hover:translate-x-1" />
                 </Link>
               </div>
 
               <div className="mt-10 grid gap-6 md:grid-cols-3">
-                {ACCESS_MODES.map(({ title, description, icon: Icon }) => (
-                  <div
-                    key={title}
-                    className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-transform duration-100 ease-in-out hover:border-indigo-500/60 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/60 dark:shadow-none"
-                  >
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600/10 text-indigo-600 dark:bg-indigo-600/15 dark:text-indigo-400">
-                      <Icon className="h-6 w-6" />
-                    </div>
-                    <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
-                      {title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                      {description}
-                    </p>
-                  </div>
-                ))}
+                {content.client_access.modes.map(
+                  ({ title, description, icon_name }: AccessModeItem) => {
+                    const Icon = ICON_MAP[icon_name] || User;
+                    return (
+                      <div
+                        key={title}
+                        className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-transform duration-100 ease-in-out hover:border-indigo-500/60 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/60 dark:shadow-none"
+                      >
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600/10 text-indigo-600 transition-transform duration-200 ease-out group-hover:bg-indigo-700 dark:bg-indigo-600/15 dark:text-indigo-400">
+                          <Icon className="h-6 w-6 transition-transform duration-200 ease-out group-hover:text-white" />
+                        </div>
+                        <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
+                          {title}
+                        </h3>
+                        <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                          {description}
+                        </p>
+                      </div>
+                    );
+                  }
+                )}
               </div>
             </div>
           </div>
@@ -535,27 +573,29 @@ export default function HomeSections({
               <div className="rounded-3xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-slate-50 p-8 shadow-xs sm:p-12 dark:border-indigo-500/40 dark:from-indigo-950/70 dark:via-slate-900 dark:to-slate-900 dark:shadow-none">
                 <div className="max-w-2xl">
                   <h2 className="text-2xl font-bold text-slate-900 sm:text-4xl dark:text-white">
-                    24 - Hour Admin Response SLA
+                    {content.admin_sla.heading}
                   </h2>
                   <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">
-                    Have a project brief, budget question, or custom requirement? Connect instantly via WhatsApp or open a direct real-time conversation with our admin team—guaranteed response within 24 hours.
+                    {content.admin_sla.description}
                   </p>
 
                   <div className="mt-8 flex flex-wrap gap-4">
                     <a
-                      href="https://wa.me/918137017304"
+                      href={content.admin_sla.whatsapp_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-aisha inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm text-white transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-emerald-700 dark:hover:bg-emerald-500"
+                      className="font-aisha inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-xl text-white transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-emerald-700 dark:hover:bg-emerald-500"
                     >
-                      <MessageCircleCheck className="h-4 w-4" /> Chat on WhatsApp
+                      <MessageCircleCheck className="h-4 w-4 -translate-y-0.5" />{" "}
+                      {content.admin_sla.whatsapp_label}
                     </a>
 
                     <button
                       onClick={handleChatHere}
-                      className="font-aisha inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm text-white transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-indigo-700 dark:hover:bg-indigo-500"
+                      className="font-aisha inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-xl text-white transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-indigo-700 dark:hover:bg-indigo-500"
                     >
-                      <MessageCircleMore className="h-4 w-4" /> Chat here
+                      <MessageCircleMore className="h-4 w-4 -translate-y-0.5" />{" "}
+                      {content.admin_sla.chat_label}
                     </button>
                   </div>
                 </div>

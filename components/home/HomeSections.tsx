@@ -138,13 +138,15 @@ export default function HomeSections({
       data: { user },
     } = await supabase.auth.getUser();
 
+    const targetHref =
+      content.admin_sla.chat_authenticated_href?.startsWith("/dashboard")
+        ? "/chat"
+        : content.admin_sla.chat_authenticated_href || "/chat";
+
     if (user) {
-      router.push(content.admin_sla.chat_authenticated_href || "/chat");
+      router.push(user.app_metadata?.role === "admin" ? "/admin/chat" : targetHref);
     } else {
-      router.push(
-        content.admin_sla.chat_unauthenticated_href ||
-          "/auth?redirect=/chat"
-      );
+      router.push(targetHref);
     }
   };
 

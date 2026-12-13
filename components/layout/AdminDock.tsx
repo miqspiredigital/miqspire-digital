@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Users,
   Settings,
+  BadgeQuestionMark,
 } from "lucide-react";
 
 const ADMIN_DOCK_ITEMS = [
@@ -47,6 +48,11 @@ const ADMIN_DOCK_ITEMS = [
     label: "Settings",
     href: "/admin/settings",
     icon: Settings,
+  },
+  {
+    label: "FAQs",
+    href: "/admin/chat-faqs",
+    icon: BadgeQuestionMark,
   },
 ];
 

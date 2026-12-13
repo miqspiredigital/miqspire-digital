@@ -1,9 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MessageSquare, X, Send } from "lucide-react";
+import { createClient } from "@/utils/supabase/client";
 
-const QUICK_FAQS = [
+interface FaqEntry {
+  q: string;
+  a: string;
+}
+
+const QUICK_FAQS: FaqEntry[] = [
   {
     q: "How does the 5-tier budget model work?",
     a: "Every service has 5 clear tiers (Starter to Enterprise). Slide your budget to see the exact deliverables unlocked.",
@@ -20,6 +26,7 @@ const QUICK_FAQS = [
 
 export default function FloatingChat() {
   const [open, setOpen] = useState(false);
+  const [faqs, setFaqs] = useState<FaqEntry[]>(QUICK_FAQS);
   const [messages, setMessages] = useState([
     {
       from: "bot",
@@ -28,7 +35,39 @@ export default function FloatingChat() {
   ]);
   const [input, setInput] = useState("");
 
-  const handleFaqClick = (faq: { q: string; a: string }) => {
+  useEffect(() => {
+    if (
+      !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    ) {
+      return;
+    }
+
+    let active = true;
+    const supabase = createClient();
+
+    supabase
+      .from("floating_chat_faqs")
+      .select("question, answer")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true })
+      .then(({ data, error }) => {
+        if (!active || error || !data || data.length === 0) return;
+        setFaqs(
+          data.map((row) => ({
+            q: row.question,
+            a: row.answer,
+          }))
+        );
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleFaqClick = (faq: FaqEntry) => {
     setMessages((prev) => [
       ...prev,
       { from: "user", text: faq.q },
@@ -80,7 +119,7 @@ export default function FloatingChat() {
               </div>
             ))}
             <div className="space-y-1.5 pt-2">
-              {QUICK_FAQS.map((faq) => (
+              {faqs.map((faq) => (
                 <button
                   key={faq.q}
                   onClick={() => handleFaqClick(faq)}

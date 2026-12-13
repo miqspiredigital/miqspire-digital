@@ -143,7 +143,7 @@ export default function HomeSections({
     } else {
       router.push(
         content.admin_sla.chat_unauthenticated_href ||
-          "/auth?redirect=/dashboard/chat"
+          "/auth?redirect=/chat"
       );
     }
   };

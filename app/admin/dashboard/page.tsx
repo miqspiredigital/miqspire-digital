@@ -58,17 +58,31 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     badge: "24h SLA",
   },
   {
-    title: "Clients & Accounts",
+    title: "Clients & Accounts Chats",
     description:
-      "View individual and institutional client accounts, active projects, and access roles.",
-    href: "/admin/clients",
+      "View individual and institutional client accounts, active projects, and chat with them.",
+    href: "/admin/chat",
     icon: Users,
   },
   {
-    title: "Agency Settings",
+    title: "About",
     description:
-      "Configure WhatsApp contact links, SLA rules, academy links, and system preferences.",
-    href: "/admin/settings",
+      "Review, edit, and update the about page's contents.",
+    href: "/admin/about",
+    icon: Settings,
+  },
+  {
+    title: "FAQs",
+    description:
+      "Review, edit, and update the Frequently Asked Questions and its answers for a better understanding of clients.",
+    href: "/admin/chat-faqs",
+    icon: Settings,
+  },
+  {
+    title: "How It Works?",
+    description:
+      "Have a better access for reviewing, editing and updating the process of our agency through the How It Works page.",
+    href: "/admin/how-it-works",
     icon: Settings,
   },
 ];

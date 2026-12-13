@@ -2,15 +2,21 @@ export interface ServiceTier {
   tier_number: number;
   name: string;
   price: number;
+  delivery_days?: number | null;
   deliverables: string[];
 }
 
 export interface AgencyService {
   id: string;
   title: string;
-  slug: string;
+  subtitle?: string | null;
+  category?: string | null;
+  slug?: string | null;
   icon_name: string;
   short_description: string;
+  full_description?: string | null;
+  is_active?: boolean;
+  sort_order?: number;
   tiers: ServiceTier[];
 }
 

@@ -9,8 +9,9 @@ import {
   FileText,
   MessageSquare,
   Users,
-  Settings,
   BadgeQuestionMark,
+  DiagramFlowVertical,
+  Info,
 } from "lucide-react";
 
 const ADMIN_DOCK_ITEMS = [
@@ -35,8 +36,8 @@ const ADMIN_DOCK_ITEMS = [
     icon: FileText,
   },
   {
-    label: "Enquiries & SLA",
-    href: "/admin/enquiries",
+    label: "Contact",
+    href: "/admin/contact",
     icon: MessageSquare,
   },
   {
@@ -45,14 +46,19 @@ const ADMIN_DOCK_ITEMS = [
     icon: Users,
   },
   {
-    label: "Settings",
-    href: "/admin/settings",
-    icon: Settings,
+    label: "About",
+    href: "/admin/about",
+    icon: Info,
   },
   {
     label: "FAQs",
     href: "/admin/chat-faqs",
     icon: BadgeQuestionMark,
+  },
+  {
+    label: "How It Works",
+    href: "/admin/how-it-works",
+    icon: DiagramFlowVertical,
   },
 ];
 

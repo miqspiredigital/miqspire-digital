@@ -1,33 +1,151 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
+  Award,
+  BookSearch,
+  Briefcase,
+  Compass,
   Eye,
-  Star,
-  Shield,
-  Layers,
-  Sliders,
+  FileText,
+  FolderKanban,
   Headset,
+  HelpCircle,
+  Layers,
+  ListChecks,
+  Mail,
+  MessageSquare,
+  Milestone,
+  Shield,
+  Sliders,
+  Sparkles,
+  Star,
+  Target,
   UserPlus,
+  Users,
+  Workflow,
 } from "lucide-react";
 
-const SECTION_LINKS = [
-  { id: "hero", label: "Overview", href: "/#hero", icon: Eye },
-  { id: "capabilities", label: "Features", href: "/#capabilities", icon: Star },
-  { id: "budget-model", label: "Budget Model", href: "/#budget-model", icon: Sliders },
-  { id: "floor-tier-promise", label: "Promise", href: "/#floor-tier-promise", icon: Shield },
-  { id: "featured-projects", label: "Projects", href: "/#featured-projects", icon: Layers },
-  { id: "client-access", label: "Client Support", href: "/#client-access", icon: Headset },
-  { id: "admin-sla", label: "Contact", href: "/#admin-sla", icon: UserPlus },
-];
+interface DockSectionItem {
+  id: string;
+  label: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const PAGE_SECTIONS: Record<string, DockSectionItem[]> = {
+  "/": [
+    { id: "hero", label: "Overview", href: "/#hero", icon: Eye },
+    { id: "capabilities", label: "Features", href: "/#capabilities", icon: Star },
+    { id: "budget-model", label: "Budget Model", href: "/#budget-model", icon: Sliders },
+    { id: "floor-tier-promise", label: "Promise", href: "/#floor-tier-promise", icon: Shield },
+    { id: "featured-projects", label: "Projects", href: "/#featured-projects", icon: Layers },
+    { id: "client-access", label: "Client Support", href: "/#client-access", icon: Headset },
+    { id: "admin-sla", label: "Contact", href: "/#admin-sla", icon: UserPlus },
+  ],
+  "/services": [
+    { id: "services-hero", label: "Overview", href: "/services#services-hero", icon: Compass },
+    { id: "our-services", label: "Services", href: "/services#our-services", icon: Layers },
+    { id: "service-details", label: "Details & Tiers", href: "/services#service-details", icon: Sliders },
+    { id: "services-quality", label: "Quality & Reviews", href: "/services#services-quality", icon: Award },
+  ],
+  "/portfolio": [
+    { id: "portfolio-hero", label: "Overview", href: "/portfolio#portfolio-hero", icon: Compass },
+    { id: "projects-showcase", label: "Projects", href: "/portfolio#projects-showcase", icon: FolderKanban },
+    { id: "case-studies", label: "Case Studies", href: "/portfolio#case-studies", icon: Briefcase },
+    { id: "reviews", label: "Reviews", href: "/portfolio#reviews", icon: Star },
+  ],
+  "/how-it-works": [
+    { id: "process-hero", label: "Overview", href: "/how-it-works#how-hero", icon: Compass },
+    { id: "workflow-steps", label: "Process", href: "/how-it-works#process-steps", icon: Workflow },
+    { id: "engagement-tracks", label: "5-Tier Pricing", href: "/how-it-works#budget-tiers", icon: Sliders },
+    { id: "process-faq", label: "FAQ", href: "/how-it-works#faq", icon: HelpCircle },
+  ],
+  "/about": [
+    { id: "about-hero", label: "Overview", href: "/about#about-hero", icon: Compass },
+    { id: "mission-vision", label: "Mission & Vision", href: "/about#mission-vision", icon: Sparkles },
+    { id: "objectives", label: "Objectives", href: "/about#objectives", icon: Target },
+    { id: "founder", label: "Founder", href: "/about#founder", icon: BookSearch },
+    { id: "milestones", label: "Milestone", href: "/about#milestones", icon: Milestone },
+  ],
+  "/contact": [
+    { id: "contact-hero", label: "Overview", href: "/contact#contact-hero", icon: Compass },
+    { id: "contact-form", label: "Enquiry", href: "/contact#contact-form", icon: Mail },
+    { id: "chat-options", label: "Chat", href: "/contact#chat-options", icon: MessageSquare },
+    { id: "review", label: "Leave Review", href: "/contact#review", icon: Star },
+  ],
+  "/auth": [
+    { id: "auth-hero", label: "Portal Access", href: "/auth#auth-hero", icon: Compass },
+    { id: "client-modes", label: "Account Types", href: "/auth#client-modes", icon: Users },
+    { id: "auth-form", label: "Sign In / Join", href: "/auth#auth-form", icon: UserPlus },
+    { id: "portal-benefits", label: "Benefits", href: "/auth#portal-benefits", icon: ListChecks },
+  ],
+};
+
+function getSectionsForPathname(pathname: string | null): DockSectionItem[] {
+  if (!pathname || pathname === "/") {
+    return PAGE_SECTIONS["/"];
+  }
+
+  const normalized =
+    pathname.endsWith("/") && pathname.length > 1
+      ? pathname.slice(0, -1)
+      : pathname;
+
+  if (PAGE_SECTIONS[normalized]) {
+    return PAGE_SECTIONS[normalized];
+  }
+
+  const matchedKey = Object.keys(PAGE_SECTIONS).find(
+    (key) => key !== "/" && normalized.startsWith(`${key}/`)
+  );
+
+  if (matchedKey) {
+    return PAGE_SECTIONS[matchedKey];
+  }
+
+  return [
+    { id: "hero", label: "Top", href: `${normalized}#hero`, icon: Eye },
+    {
+      id: "main-content",
+      label: "Details",
+      href: `${normalized}#main-content`,
+      icon: FileText,
+    },
+  ];
+}
 
 export default function SideDock() {
   const pathname = usePathname();
-  const [activeId, setActiveId] = useState<string>("hero");
+  const isAdminRoute = pathname?.startsWith("/admin") ?? false;
+  const routeKey = pathname || "/";
+
+  const sectionLinks = useMemo(
+    () => getSectionsForPathname(pathname),
+    [pathname]
+  );
+
+  const [activeState, setActiveState] = useState<{
+    routeKey: string;
+    id: string;
+  }>({
+    routeKey,
+    id: sectionLinks[0]?.id ?? "hero",
+  });
   const [footerVisible, setFooterVisible] = useState(false);
 
-  const isAdminRoute = pathname?.startsWith("/admin") ?? false;
+  const activeId =
+    activeState.routeKey === routeKey
+      ? activeState.id
+      : sectionLinks[0]?.id ?? "hero";
+
+  const setActiveId = useCallback(
+    (id: string) => {
+      setActiveState({ routeKey, id });
+    },
+    [routeKey]
+  );
 
   // Hide desktop left dock when reaching the footer
   useEffect(() => {
@@ -45,13 +163,17 @@ export default function SideDock() {
     return () => footerObserver.disconnect();
   }, [isAdminRoute, pathname]);
 
-  // Track which home section is currently active on scroll
+  // Track which section on the current page is active on scroll
   useEffect(() => {
-    if (isAdminRoute || pathname !== "/") return;
+    if (isAdminRoute || sectionLinks.length === 0) return;
 
-    const elements = SECTION_LINKS.map((item) => document.getElementById(item.id)).filter(
-      (el): el is HTMLElement => el !== null
-    );
+    const firstId = sectionLinks[0].id;
+    const lastId = sectionLinks[sectionLinks.length - 1].id;
+
+    const elements = sectionLinks
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => el !== null);
+
     if (elements.length === 0) return;
 
     const visibleRatios = new Map<string, number>();
@@ -94,7 +216,7 @@ export default function SideDock() {
 
     const handleScroll = () => {
       if (window.scrollY < 120) {
-        setActiveId("hero");
+        setActiveId(firstId);
         return;
       }
 
@@ -103,7 +225,7 @@ export default function SideDock() {
         document.documentElement.scrollHeight - 120;
 
       if (nearBottom) {
-        setActiveId("admin-sla");
+        setActiveId(lastId);
       }
     };
 
@@ -114,7 +236,7 @@ export default function SideDock() {
       sectionObserver.disconnect();
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [isAdminRoute, pathname]);
+  }, [isAdminRoute, sectionLinks, setActiveId]);
 
   if (isAdminRoute) {
     return null;
@@ -131,7 +253,7 @@ export default function SideDock() {
             : "translate-x-0 opacity-100"
         }`}
       >
-        {SECTION_LINKS.map(({ id, label, href, icon: Icon }) => {
+        {sectionLinks.map(({ id, label, href, icon: Icon }) => {
           const isActive = activeId === id;
           return (
             <a
@@ -168,7 +290,7 @@ export default function SideDock() {
         aria-label="Mobile section navigation"
         className="layout-mobile-bottom-nav fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white/95 px-1.5 pt-2 backdrop-blur-md md:hidden dark:border-slate-800 dark:bg-slate-950/95"
       >
-        {SECTION_LINKS.map(({ id, label, href, icon: Icon }) => {
+        {sectionLinks.map(({ id, label, href, icon: Icon }) => {
           const isActive = activeId === id;
           return (
             <a

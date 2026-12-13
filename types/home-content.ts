@@ -151,7 +151,7 @@ export const DEFAULT_HOME_SECTIONS_CONTENT: HomeSectionsContent = {
     whatsapp_label: "Chat on WhatsApp",
     whatsapp_url: "https://wa.me/918137017304",
     chat_label: "Chat here",
-    chat_authenticated_href: "/dashboard/chat",
-    chat_unauthenticated_href: "/auth?redirect=/dashboard/chat",
+    chat_authenticated_href: "/chat",
+    chat_unauthenticated_href: "/auth?redirect=/chat",
   },
 };

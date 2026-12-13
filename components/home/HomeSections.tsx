@@ -139,7 +139,7 @@ export default function HomeSections({
     } = await supabase.auth.getUser();
 
     if (user) {
-      router.push(content.admin_sla.chat_authenticated_href || "/dashboard/chat");
+      router.push(content.admin_sla.chat_authenticated_href || "/chat");
     } else {
       router.push(
         content.admin_sla.chat_unauthenticated_href ||

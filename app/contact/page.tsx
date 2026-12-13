@@ -139,28 +139,28 @@ export default function ContactPage() {
   )}`;
 
   const handleAdminChatClick = async () => {
-  setCheckingSession(true);
-  try {
-    const rawHref = content.admin_chat?.chat_href || "/chat";
-    const targetHref = rawHref.startsWith("/dashboard") ? "/chat" : rawHref;
+    setCheckingSession(true);
+    try {
+      const rawHref = content.admin_chat?.chat_href || "/chat";
+      const targetHref = rawHref.startsWith("/dashboard") ? "/chat" : rawHref;
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
 
-    if (session?.user) {
-      if (session.user.app_metadata?.role === "admin") {
-        router.push("/admin/chat");
+      if (session?.user) {
+        if (session.user.app_metadata?.role === "admin") {
+          router.push("/admin/chat");
+        } else {
+          router.push(targetHref);
+        }
       } else {
         router.push(targetHref);
       }
-    } else {
-      router.push(targetHref);
+    } finally {
+      setCheckingSession(false);
     }
-  } finally {
-    setCheckingSession(false);
-  }
-};
+  };
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -223,11 +223,9 @@ export default function ContactPage() {
         id="contact-hero"
         className="scroll-mt-24 border-b border-slate-200/80 bg-white pt-12 pb-16 sm:pt-16 sm:pb-20 dark:border-slate-800/80 dark:bg-slate-900/50"
       >
-        <div className="mx-auto max-w-6xl pl-16 pr-4 sm:pl-20 sm:pr-6 lg:pl-24 lg:pr-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              
-
               <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
                 {content.hero.heading}
               </h1>
@@ -278,7 +276,7 @@ export default function ContactPage() {
 
       {/* 2. Company Info & Email Form */}
       <section id="contact-form" className="scroll-mt-24 py-14 sm:py-16">
-        <div className="mx-auto max-w-6xl pl-16 pr-4 sm:pl-20 sm:pr-6 lg:pl-24 lg:pr-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-5">
               <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7 dark:border-slate-800 dark:bg-slate-900/75 dark:shadow-none">
@@ -431,7 +429,7 @@ export default function ContactPage() {
         id="chat-options"
         className="scroll-mt-24 border-y border-slate-200/80 bg-white py-14 sm:py-16 dark:border-slate-800/80 dark:bg-slate-900/50"
       >
-        <div className="mx-auto max-w-6xl pl-16 pr-4 sm:pl-20 sm:pr-6 lg:pl-24 lg:pr-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
               Direct Chat Options
@@ -460,7 +458,7 @@ export default function ContactPage() {
                 </p>
               </div>
 
-              <div className="mt-6 pt-2 group">
+              <div className="group mt-6 pt-2">
                 <a
                   href={whatsappHref}
                   target="_blank"
@@ -505,7 +503,6 @@ export default function ContactPage() {
                   {content.admin_chat.cta_label}
                   <ArrowRight className="-translate-y-0.5 h-4 w-4 transition-all duration-200 ease-out group-hover:translate-x-1" />
                 </button>
-                
               </div>
             </div>
           </div>
@@ -514,10 +511,9 @@ export default function ContactPage() {
 
       {/* 4. Bottom Review Section */}
       <section id="review" className="scroll-mt-24 py-14 sm:py-16">
-        <div className="mx-auto max-w-6xl pl-16 pr-4 sm:pl-20 sm:pr-6 lg:pl-24 lg:pr-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 lg:p-10 dark:border-slate-800 dark:bg-slate-900/75 dark:shadow-none">
             <div className="max-w-2xl">
-              
               <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
                 Share a Project Review
               </h2>

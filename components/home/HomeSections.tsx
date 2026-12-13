@@ -175,7 +175,7 @@ export default function HomeSections({
                       <ArrowRight className="h-4 w-4 -translate-y-0.5" />
                     </Link>
                     <Link
-                      href={content.hero.secondary_cta_href || "/auth"}
+                      href={content.hero.secondary_cta_href || "/contact"}
                       className="font-aisha inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-xl text-slate-900 shadow-xs transition-transform duration-300 hover:scale-105 hover:border-indigo-500 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:hover:border-indigo-500 dark:hover:bg-slate-800"
                     >
                       {content.hero.secondary_cta}

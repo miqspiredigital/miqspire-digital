@@ -131,15 +131,16 @@ export default function PublicChatPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
-  // Presence heartbeat & realtime messages when signed in
+  // Presence heartbeat & realtime messages (INSERT + UPDATE read receipts)
   useEffect(() => {
     if (!user) return;
+    const clientId = user.id;
 
     const pingPresence = () => {
       supabase
         .from("client_profiles")
         .update({ last_seen_at: new Date().toISOString() })
-        .eq("id", user.id)
+        .eq("id", clientId)
         .then(() => {});
     };
 
@@ -147,14 +148,14 @@ export default function PublicChatPage() {
     const heartbeat = window.setInterval(pingPresence, 30_000);
 
     const channel = supabase
-      .channel(`client-chat-${user.id}`)
+      .channel(`client-chat-${clientId}`)
       .on(
         "postgres_changes",
         {
           event: "INSERT",
           schema: "public",
           table: "chat_messages",
-          filter: `client_id=eq.${user.id}`,
+          filter: `client_id=eq.${clientId}`,
         },
         (payload) => {
           const incoming = payload.new as ChatMessage;
@@ -169,6 +170,21 @@ export default function PublicChatPage() {
               .eq("id", incoming.id)
               .then(() => {});
           }
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "chat_messages",
+          filter: `client_id=eq.${clientId}`,
+        },
+        (payload) => {
+          const updated = payload.new as ChatMessage;
+          setMessages((prev) =>
+            prev.map((m) => (m.id === updated.id ? { ...m, ...updated } : m))
+          );
         }
       )
       .subscribe();
@@ -239,7 +255,6 @@ export default function PublicChatPage() {
           setUser(data.session.user);
           await syncClientProfileAndMessages(data.session.user);
         } else {
-          // If email confirmation is off in Supabase, sign in right away
           const { data: signInData, error: signInErr } =
             await supabase.auth.signInWithPassword({
               email: email.trim(),
@@ -318,10 +333,9 @@ export default function PublicChatPage() {
             <button
               type="button"
               onClick={() => router.push("/contact")}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
+              className="inline-flex items-center gap-1.5 text-base text-slate-600 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to Contact
             </button>
             <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
               Client Chat Access
@@ -337,7 +351,6 @@ export default function PublicChatPage() {
               : "Register your details to start a conversation with Admin."}
           </p>
 
-          {/* Mode Switcher */}
           <div className="mt-5 grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950">
             <button
               type="button"
@@ -345,7 +358,7 @@ export default function PublicChatPage() {
                 setAuthMode("login");
                 setAuthError(null);
               }}
-              className={`rounded-lg py-2 text-xs font-bold transition ${
+              className={`rounded-lg py-2 text-xl font-bold transition ${
                 authMode === "login"
                   ? "bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white"
                   : "text-slate-600 dark:text-slate-400"
@@ -359,7 +372,7 @@ export default function PublicChatPage() {
                 setAuthMode("signup");
                 setAuthError(null);
               }}
-              className={`rounded-lg py-2 text-xs font-bold transition ${
+              className={`rounded-lg py-2 text-xl font-bold transition ${
                 authMode === "signup"
                   ? "bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white"
                   : "text-slate-600 dark:text-slate-400"
@@ -468,7 +481,7 @@ export default function PublicChatPage() {
             <button
               type="submit"
               disabled={authLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-xl font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
             >
               {authLoading && <Loader2 className="h-4 w-4 animate-spin" />}
               {authMode === "login" ? "Login & Open Chat" : "Sign Up & Open Chat"}
@@ -483,7 +496,6 @@ export default function PublicChatPage() {
   return (
     <div className="min-h-screen bg-slate-100 py-4 px-2 sm:py-8 sm:px-6 lg:px-8 dark:bg-slate-950">
       <div className="mx-auto flex h-[calc(100vh-5.5rem)] max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-sm dark:border-slate-800 dark:bg-slate-950 dark:shadow-none">
-        {/* Top Chat Header */}
         <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-3">
             <button
@@ -508,14 +520,13 @@ export default function PublicChatPage() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-rose-300 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xl font-semibold text-slate-700 transition hover:border-rose-300 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
           >
             <LogOut className="h-3.5 w-3.5" />
             Logout
           </button>
         </header>
 
-        {/* Chat Bubbles Area */}
         <div className="flex-1 space-y-3 overflow-y-auto bg-slate-100/80 px-4 py-5 sm:px-6 dark:bg-slate-950/80">
           {messages.length === 0 ? (
             <div className="mx-auto my-10 max-w-sm rounded-2xl border border-slate-200 bg-white p-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
@@ -524,6 +535,8 @@ export default function PublicChatPage() {
           ) : (
             messages.map((msg) => {
               const isSentByClient = msg.sender_role === "client";
+              const isRead = Boolean(msg.read_by_admin);
+
               return (
                 <div
                   key={msg.id}
@@ -544,7 +557,14 @@ export default function PublicChatPage() {
                     <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-slate-500 dark:text-slate-400">
                       <span>{formatMessageTime(msg.created_at)}</span>
                       {isSentByClient && (
-                        <CheckCheck className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
+                        <CheckCheck
+                          aria-label={isRead ? "Read" : "Delivered"}
+                          className={`h-3.5 w-3.5 ${
+                            isRead
+                              ? "text-blue-500 dark:text-blue-400"
+                              : "text-slate-400 dark:text-slate-500"
+                          }`}
+                        />
                       )}
                     </div>
                   </div>
@@ -561,7 +581,6 @@ export default function PublicChatPage() {
           </div>
         )}
 
-        {/* Bottom Message Input Bar */}
         <form
           onSubmit={handleSendMessage}
           className="flex items-center gap-2 border-t border-slate-200 bg-white px-3 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-900"
@@ -576,7 +595,7 @@ export default function PublicChatPage() {
           <button
             type="submit"
             disabled={sending || !draft.trim()}
-            className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-2.5 text-xl font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
             <span>Send</span>

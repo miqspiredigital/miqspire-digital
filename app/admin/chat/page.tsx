@@ -39,15 +39,12 @@ export default function AdminChatPage() {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
 
-  // Mobile toggle so user can switch between list and chat window easily
   const [mobilePane, setMobilePane] = useState<"list" | "chat">("list");
 
-  // Long-press action menu state
   const [actionMenuClient, setActionMenuClient] = useState<ClientProfile | null>(
     null
   );
 
-  // Add / Edit Client Popup Modal state
   const [modalMode, setModalMode] = useState<"add" | "edit" | null>(null);
   const [editingClientId, setEditingClientId] = useState<string | null>(null);
   const [formName, setFormName] = useState("");
@@ -155,7 +152,7 @@ export default function AdminChatPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedClientId, adminUser?.id]);
 
-  // Realtime updates for messages & client online presence
+  // Realtime updates for messages, read receipts & client online presence
   useEffect(() => {
     if (!adminUser) return;
 
@@ -189,6 +186,22 @@ export default function AdminChatPage() {
               ...prev,
               [incoming.client_id]: (prev[incoming.client_id] || 0) + 1,
             }));
+          }
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "chat_messages",
+        },
+        (payload) => {
+          const updated = payload.new as ChatMessage;
+          if (updated.client_id === selectedClientId) {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === updated.id ? { ...m, ...updated } : m))
+            );
           }
         }
       )
@@ -255,7 +268,6 @@ export default function AdminChatPage() {
     setSending(false);
   };
 
-  // Long-press handlers for client list rows
   const startLongPress = (client: ClientProfile) => {
     clearLongPress();
     longPressTimerRef.current = window.setTimeout(() => {
@@ -494,7 +506,6 @@ export default function AdminChatPage() {
               )}
             </div>
 
-            {/* Floating Button in Chats List to Add New Client Account */}
             <button
               type="button"
               onClick={openAddModal}
@@ -556,6 +567,8 @@ export default function AdminChatPage() {
                   ) : (
                     messages.map((msg) => {
                       const sentByAdmin = msg.sender_role === "admin";
+                      const isRead = Boolean(msg.read_by_client);
+
                       return (
                         <div
                           key={msg.id}
@@ -576,7 +589,14 @@ export default function AdminChatPage() {
                             <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-slate-500 dark:text-slate-400">
                               <span>{formatMessageTime(msg.created_at)}</span>
                               {sentByAdmin && (
-                                <CheckCheck className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
+                                <CheckCheck
+                                  aria-label={isRead ? "Read" : "Delivered"}
+                                  className={`h-3.5 w-3.5 ${
+                                    isRead
+                                      ? "text-blue-500 dark:text-blue-400"
+                                      : "text-slate-400 dark:text-slate-500"
+                                  }`}
+                                />
                               )}
                             </div>
                           </div>
@@ -762,14 +782,14 @@ export default function AdminChatPage() {
                 <button
                   type="button"
                   onClick={() => setModalMode(null)}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                  className="rounded-xl border border-slate-300 px-4 py-2 text-xl font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingClient}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xl font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
                 >
                   {savingClient && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   {modalMode === "add" ? "Create Account" : "Save Changes"}

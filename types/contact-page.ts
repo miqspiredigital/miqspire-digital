@@ -76,7 +76,7 @@ export const DEFAULT_CONTACT_PAGE_CONTENT: ContactPageContent = {
     cta_label: "Open WhatsApp Chat",
   },
   admin_chat: {
-    badge: "Client Portal Chat",
+    badge: "Client Chat Portal",
     title: "Chat With Admin",
     description:
       "Start a direct conversation with the admin inside the platform. Client sign-in or sign-up with email and password is required first.",

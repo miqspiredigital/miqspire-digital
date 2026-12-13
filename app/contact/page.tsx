@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -140,24 +139,28 @@ export default function ContactPage() {
   )}`;
 
   const handleAdminChatClick = async () => {
-    setCheckingSession(true);
-    try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+  setCheckingSession(true);
+  try {
+    const rawHref = content.admin_chat?.chat_href || "/chat";
+    const targetHref = rawHref.startsWith("/dashboard") ? "/chat" : rawHref;
 
-      if (session?.user) {
-        router.push(content.admin_chat.chat_href || "/chat");
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (session?.user) {
+      if (session.user.app_metadata?.role === "admin") {
+        router.push("/admin/chat");
       } else {
-        const nextPath = encodeURIComponent(
-          content.admin_chat.chat_href || "/chat"
-        );
-        router.push(`/login?mode=login&next=${nextPath}`);
+        router.push(targetHref);
       }
-    } finally {
-      setCheckingSession(false);
+    } else {
+      router.push(targetHref);
     }
-  };
+  } finally {
+    setCheckingSession(false);
+  }
+};
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -502,12 +505,7 @@ export default function ContactPage() {
                   {content.admin_chat.cta_label}
                   <ArrowRight className="-translate-y-0.5 h-4 w-4 transition-all duration-200 ease-out group-hover:translate-x-1" />
                 </button>
-                <Link
-                  href="/login?mode=signup&next=/chat"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-indigo-500 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-indigo-400"
-                >
-                  Create Account
-                </Link>
+                
               </div>
             </div>
           </div>

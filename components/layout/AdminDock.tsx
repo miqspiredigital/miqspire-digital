@@ -7,8 +7,8 @@ import {
   Layers,
   FolderKanban,
   FileText,
+  MessagesSquare,
   MessageSquare,
-  Users,
   BadgeQuestionMark,
   DiagramFlowVertical,
   Info,
@@ -41,9 +41,9 @@ const ADMIN_DOCK_ITEMS = [
     icon: MessageSquare,
   },
   {
-    label: "Clients",
-    href: "/admin/clients",
-    icon: Users,
+    label: "Chats",
+    href: "/admin/chat",
+    icon: MessagesSquare,
   },
   {
     label: "About",

@@ -13,7 +13,6 @@ import {
   Headset,
   HelpCircle,
   Layers,
-  ListChecks,
   Mail,
   MessageSquare,
   Milestone,
@@ -23,7 +22,6 @@ import {
   Star,
   Target,
   UserPlus,
-  Users,
   Workflow,
 } from "lucide-react";
 
@@ -74,12 +72,6 @@ const PAGE_SECTIONS: Record<string, DockSectionItem[]> = {
     { id: "contact-form", label: "Enquiry", href: "/contact#contact-form", icon: Mail },
     { id: "chat-options", label: "Chat", href: "/contact#chat-options", icon: MessageSquare },
     { id: "review", label: "Leave Review", href: "/contact#review", icon: Star },
-  ],
-  "/auth": [
-    { id: "auth-hero", label: "Portal Access", href: "/auth#auth-hero", icon: Compass },
-    { id: "client-modes", label: "Account Types", href: "/auth#client-modes", icon: Users },
-    { id: "auth-form", label: "Sign In / Join", href: "/auth#auth-form", icon: UserPlus },
-    { id: "portal-benefits", label: "Benefits", href: "/auth#portal-benefits", icon: ListChecks },
   ],
 };
 

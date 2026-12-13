@@ -531,7 +531,7 @@ export default function HomeSections({
                   {content.client_access.heading}
                 </h2>
                 <Link
-                  href={content.client_access.cta_href || "/auth"}
+                  href={content.client_access.cta_href || "/contact"}
                   className="font-aisha group inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xl text-white transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-indigo-700 dark:hover:bg-indigo-500"
                 >
                   {content.client_access.cta_label}{" "}

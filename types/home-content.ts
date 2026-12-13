@@ -70,7 +70,7 @@ export const DEFAULT_HOME_SECTIONS_CONTENT: HomeSectionsContent = {
     primary_cta: "Explore Services",
     primary_cta_href: "/services",
     secondary_cta: "Client Portal",
-    secondary_cta_href: "/auth",
+    secondary_cta_href: "/contact",
     hero_image_url: "/hero-workflow.png",
     hero_image_alt: "MIQSPIRE Digital Engineering Workflow",
     badges: [
@@ -122,7 +122,7 @@ export const DEFAULT_HOME_SECTIONS_CONTENT: HomeSectionsContent = {
   client_access: {
     heading: "Client Access & Support",
     cta_label: "Join",
-    cta_href: "/auth",
+    cta_href: "/chat",
     modes: [
       {
         title: "Guest Enquiry",

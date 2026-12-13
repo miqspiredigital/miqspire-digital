@@ -193,7 +193,7 @@ function AdminLoginForm() {
               ← Back to Home
             </Link>
             <Link
-              href="/auth"
+              href="/chat"
               className="hover:text-indigo-600 dark:hover:text-indigo-400"
             >
               Client Portal Login →

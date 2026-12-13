@@ -57,7 +57,7 @@ export default function FloatingChat() {
           <div className="flex items-center justify-between bg-indigo-600 px-4 py-3 text-white">
             <div>
               <p className="text-sm font-semibold">MIQSPIRE Instant FAQ Bot</p>
-              <p className="font-aisha text-[11px] text-indigo-100">
+              <p className="font-aisha text-sm text-indigo-100">
                 24h Admin Response Guaranteed
               </p>
             </div>
@@ -84,7 +84,7 @@ export default function FloatingChat() {
                 <button
                   key={faq.q}
                   onClick={() => handleFaqClick(faq)}
-                  className="font-aisha block w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-left text-[11px] text-indigo-700 hover:border-indigo-400 hover:bg-indigo-50/60 dark:border-slate-700 dark:bg-slate-950/60 dark:text-indigo-300 dark:hover:border-indigo-500"
+                  className="font-aisha block w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-left text-sm text-indigo-700 hover:border-indigo-400 hover:bg-indigo-50/60 dark:border-slate-700 dark:bg-slate-950/60 dark:text-indigo-300 dark:hover:border-indigo-500"
                 >
                   {faq.q}
                 </button>

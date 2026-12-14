@@ -154,13 +154,13 @@ export default function PortfolioPage() {
   }, [dbReviews, pageContent.reviews.fallback_reviews]);
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-28 pl-16 text-slate-900 sm:pl-20 lg:pl-24 dark:bg-slate-950 dark:text-white">
+    <div className="min-h-screen bg-slate-50 pb-28 text-slate-900 dark:bg-slate-950 dark:text-white">
       {/* 1. Portfolio Hero */}
       <section
         id="portfolio-hero"
         className="scroll-mt-24 border-b border-slate-200/80 bg-white pt-12 pb-16 sm:pt-16 sm:pb-20 dark:border-slate-800/80 dark:bg-slate-900/50"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
@@ -235,7 +235,7 @@ export default function PortfolioPage() {
         id="projects-showcase"
         className="scroll-mt-24 py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
@@ -358,7 +358,7 @@ export default function PortfolioPage() {
         id="case-studies"
         className="scroll-mt-24 border-y border-slate-200/80 bg-white py-14 sm:py-16 dark:border-slate-800/80 dark:bg-slate-900/50"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
               {pageContent.case_studies.heading}
@@ -438,7 +438,7 @@ export default function PortfolioPage() {
 
       {/* 4. Reviews */}
       <section id="reviews" className="scroll-mt-24 py-14 sm:py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">

@@ -114,10 +114,9 @@ export default function AboutPage() {
         id="about-hero"
         className="scroll-mt-24 border-b border-slate-200/80 bg-white pt-12 pb-16 sm:pt-16 sm:pb-20 dark:border-slate-800/80 dark:bg-slate-900/50"
       >
-        <div className="mx-auto max-w-6xl pl-16 pr-4 sm:pl-20 sm:pr-6 lg:pl-24 lg:pr-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-
               <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
                 {content.hero.heading}
               </h1>
@@ -159,38 +158,37 @@ export default function AboutPage() {
                     />
                   </div>
                 ) : (
-                <div className="flex aspect-4/3 flex-col justify-between bg-linear-to-br from-indigo-50 via-white to-slate-100 p-6 dark:from-indigo-950/50 dark:via-slate-900 dark:to-slate-950">
+                  <div className="flex aspect-4/3 flex-col justify-between bg-linear-to-br from-indigo-50 via-white to-slate-100 p-6 dark:from-indigo-950/50 dark:via-slate-900 dark:to-slate-950">
                     <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-lg bg-indigo-600/10 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                      <span className="rounded-lg bg-indigo-600/10 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
                         {content.identity_and_story.brand_name}
-                    </span>
-                    <Compass className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                      </span>
+                      <Compass className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                     </div>
 
-                    {/* Visual centerpiece in the middle */}
                     <div className="my-4 flex flex-1 items-center justify-center rounded-2xl border border-indigo-200/70 bg-white/80 p-4 dark:border-slate-800 dark:bg-slate-950/60">
-                    <div className="grid w-full grid-cols-3 gap-2 text-center text-xs font-semibold">
+                      <div className="grid w-full grid-cols-3 gap-2 text-center text-xs font-semibold">
                         <div className="rounded-xl bg-indigo-50 p-3 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
-                        Web &amp; Apps
+                          Web &amp; Apps
                         </div>
                         <div className="rounded-xl bg-slate-100 p-3 text-slate-800 dark:bg-slate-900 dark:text-slate-200">
-                        UI/UX &amp; Brand
+                          UI/UX &amp; Brand
                         </div>
                         <div className="rounded-xl bg-indigo-50 p-3 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
-                        Media &amp; CMS
+                          Media &amp; CMS
                         </div>
-                    </div>
+                      </div>
                     </div>
 
                     <div>
-                    <p className="text-base font-bold text-slate-900 dark:text-white">
+                      <p className="text-base font-bold text-slate-900 dark:text-white">
                         Digital Services Agency
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                         {content.identity_and_story.brand_origin}
-                    </p>
+                      </p>
                     </div>
-                </div>
+                  </div>
                 )}
               </div>
             </div>
@@ -200,7 +198,7 @@ export default function AboutPage() {
 
       {/* 2. Identity & Story */}
       <section id="our-story" className="scroll-mt-24 py-14 sm:py-16">
-        <div className="mx-auto max-w-6xl pl-16 pr-4 sm:pl-20 sm:pr-6 lg:pl-24 lg:pr-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 lg:p-10 dark:border-slate-800 dark:bg-slate-900/75 dark:shadow-none">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
@@ -235,7 +233,7 @@ export default function AboutPage() {
         id="mission-vision"
         className="scroll-mt-24 border-y border-slate-200/80 bg-white py-14 sm:py-16 dark:border-slate-800/80 dark:bg-slate-900/50"
       >
-        <div className="mx-auto max-w-6xl pl-16 pr-4 sm:pl-20 sm:pr-6 lg:pl-24 lg:pr-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
               {content.mission_vision.heading}
@@ -275,7 +273,7 @@ export default function AboutPage() {
 
       {/* 4. Core Objectives */}
       <section id="objectives" className="scroll-mt-24 py-14 sm:py-16">
-        <div className="mx-auto max-w-6xl pl-16 pr-4 sm:pl-20 sm:pr-6 lg:pl-24 lg:pr-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
               {content.objectives.heading}
@@ -313,7 +311,7 @@ export default function AboutPage() {
         id="founder"
         className="scroll-mt-24 border-y border-slate-200/80 bg-white py-14 sm:py-16 dark:border-slate-800/80 dark:bg-slate-900/50"
       >
-        <div className="mx-auto max-w-6xl pl-16 pr-4 sm:pl-20 sm:pr-6 lg:pl-24 lg:pr-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="grid gap-8 rounded-3xl border border-slate-200 bg-slate-50/75 p-6 sm:p-8 lg:grid-cols-12 lg:p-10 dark:border-slate-800 dark:bg-slate-900/85">
             <div className="lg:col-span-7">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
@@ -367,7 +365,7 @@ export default function AboutPage() {
 
       {/* 6. Milestones */}
       <section id="milestones" className="scroll-mt-24 py-14 sm:py-16">
-        <div className="mx-auto max-w-6xl pl-16 pr-4 sm:pl-20 sm:pr-6 lg:pl-24 lg:pr-8">
+        <div className="mx-auto max-w-6xl pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-24 lg:pr-8">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
               {content.milestones.heading}

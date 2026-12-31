@@ -1,0 +1,83 @@
+{
+  "app": {
+    "[project]/app/_not-found/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/about/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/admin/about/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/admin/chat-faqs/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/admin/chat/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/admin/contact/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/admin/content/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/admin/dashboard/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/admin/how-it-works/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/admin/login/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/admin/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/admin/portfolio/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/admin/services/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/chat/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/contact/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/how-it-works/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/portfolio/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ],
+    "[project]/app/services/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/Aisha_Latin_Regular-s.p.0_2z5oyzvxjb5.otf"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}
